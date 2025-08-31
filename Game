@@ -1,0 +1,87 @@
+from types import prepare_class
+import pygame, random, os, math
+
+ycap = 490
+xcap = 560
+pygame.init()
+screen = pygame.display.set_mode((xcap, ycap))
+clock = pygame.time.Clock()
+running = True
+dt = 0
+
+player_base_speed = 150
+player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+bulletlist = []
+bulletspawn = 50
+
+def circle_collision(x1, y1, r1, x2, y2, r2):
+  distance = math.hypot(x1 - x2, y1 - y2)
+  return distance <= (r1 + r2)
+
+class bullets():
+
+  def __init__(self):
+    self.x = random.randint(0, xcap)
+    self.y = 0
+    self.size = 10
+    self.speed = (random.randint(10, 50) / self.size)
+    self.dir = random.randint(-1, 1)
+
+  def update(self):
+    self.pos = pygame.Vector2(self.x, self.y)
+    pygame.draw.circle(screen, "black", self.pos, self.size)
+
+  def move(self):
+    self.y += self.speed
+    self.x += self.dir
+
+class player():
+
+  def __init__(self):
+    self.y = screen.get_height() / 2
+    self.x = screen.get_width() / 2
+
+  def update(self):
+    self.pos = pygame.Vector2(self.x, self.y)
+    pygame.draw.circle(screen, "green", self.pos, 10)
+
+
+player1 = player()
+
+while running:
+  for event in pygame.event.get():
+    if event.type == pygame.QUIT:
+      running = False
+
+  screen.fill("Antique white")
+
+  while random.randint(1, bulletspawn) == 1:
+    bullet = bullets()
+    bulletlist.append(bullet)
+    #os.system("clear")
+    #print(len(bulletlist))
+
+  for b, i in enumerate(bulletlist):
+    bulletlist[b].update()
+    bulletlist[b].move()
+    if bulletlist[b].y > ycap + 30 or bulletlist[
+      b].x > xcap + 30 or bulletlist[b].x < 0 - 30 or circle_collision(player1.x, player1.y, 10, bulletlist[b].x, bulletlist[b].y, 10):
+      del bulletlist[b]
+      del player1()
+
+  player1.update()
+
+  keys = pygame.key.get_pressed()
+  if keys[pygame.K_w]:
+    player1.y -= player_base_speed * dt
+  if keys[pygame.K_s]:
+    player1.y += player_base_speed * dt
+  if keys[pygame.K_a]:
+    player1.x -= player_base_speed * dt
+  if keys[pygame.K_d]:
+    player1.x += player_base_speed * dt
+
+  pygame.display.flip()
+  dt = clock.tick(60) / 1000
+
+pygame.quit()
